@@ -1,4 +1,4 @@
-const Lokasi = require('../models/LokasiModel');
+const Lokasi = require('../models/lokasiModel');
 const { errorHttp } = require('../middlewares/errorHandler');
 
 // Katalog jenis ikan sementara

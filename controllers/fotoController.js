@@ -1,5 +1,5 @@
 const Foto = require('../models/fotoModel');
-const Lokasi = require('../models/LokasiModel');
+const Lokasi = require('../models/lokasiModel');
 const { errorHttp } = require('../middlewares/errorHandler');
 
 const FIELD_BOLEH_DIPILIH = [
