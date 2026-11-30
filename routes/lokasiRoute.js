@@ -5,8 +5,8 @@ const LokasiController = require('../controllers/lokasiController');
 const verifyToken = require('../middlewares/verifyToken');
 
 // Katalog jenis ikan
-router.get('/', LokasiController.getFishSpecies);
-router.get('/:id', LokasiController.getFishSpeciesById);
+router.get('/fish-species', LokasiController.getFishSpecies);
+router.get('/fish-species/:id', LokasiController.getFishSpeciesById);
 
 // Lokasi memancing
 router.get('/', LokasiController.getAll);
