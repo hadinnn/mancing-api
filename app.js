@@ -1,5 +1,10 @@
 require('dotenv').config();
 
+const dns = require('dns');
+if (process.env.DNS_SERVERS) {
+  dns.setServers(process.env.DNS_SERVERS.split(',').map((server) => server.trim()));
+}
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -28,6 +33,7 @@ if (!process.env.MONGO_URI) {
 
 // Inisialisasi Express
 const app = express();
+let databaseConnection;
 
 // Middleware
 app.use(logger);
@@ -41,6 +47,30 @@ app.use(express.json());
 app.use((req, res, next) => {
   req.body ??= {};
   next();
+});
+
+app.use(async (req, res, next) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      if (mongoose.connection.readyState === 0) {
+        databaseConnection = null;
+      }
+
+      if (!databaseConnection) {
+        databaseConnection = mongoose.connect(process.env.MONGO_URI)
+          .catch((error) => {
+            databaseConnection = null;
+            throw error;
+          });
+      }
+
+      await databaseConnection;
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Konfigurasi Cloudinary
@@ -70,15 +100,19 @@ app.use(errorHandler);
 // Koneksi MongoDB dan menjalankan server
 const PORT = process.env.PORT || 3000;
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('MongoDB berhasil terhubung');
+if (require.main === module) {
+  mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+      console.log('MongoDB berhasil terhubung');
 
-    app.listen(PORT, () => {
-      console.log(`Server berjalan pada http://localhost:${PORT}`);
+      app.listen(PORT, () => {
+        console.log(`Server berjalan pada http://localhost:${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error('Gagal menghubungkan MongoDB:', error.message);
+      process.exit(1);
     });
-  })
-  .catch((error) => {
-    console.error('Gagal menghubungkan MongoDB:', error.message);
-    process.exit(1);
-  });
+}
+
+module.exports = app;
