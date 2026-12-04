@@ -36,7 +36,7 @@ exports.getAll = async (req, res) => {
   });
 };
 
-// GET /api/lokasi/:id
+// GET /api/lokasi/:id  
 exports.getById = async (req, res) => {
   const data = await Lokasi.findById(req.params.id);
 
